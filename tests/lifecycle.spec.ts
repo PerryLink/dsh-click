@@ -34,7 +34,7 @@ function treeFixture(): Tree {
   }
 }
 
-/** Dispatch one real call through the 0.2.2 batch executor and project its result. */
+/** Dispatch one real call through the 0.2.3 tools batch executor and project its result. */
 async function callTool(harness: Harness, id: string, name: string, args: unknown): Promise<ToolExecutionResult> {
   const batch = await harness.ctx.tools.execute({
     calls: [{ type: 'tool-call', id: CallId(id), name, arguments: JSON.stringify(args) }],
@@ -94,7 +94,7 @@ describe('tool three interfaces', () => {
       backend.treeResult = treeFixture()
 
       // Model-visible schema.
-      const schema = harness.ctx.tools.schemas().find(entry => entry.name === 'screen_read')
+      const schema = harness.ctx.tools.getAll().find(entry => entry.name === 'screen_read')
       expect(schema).toBeDefined()
       expect(schema?.parameters).toEqual(expect.objectContaining({
         type: 'object',
@@ -150,7 +150,7 @@ describe('tool three interfaces', () => {
       }
 
       // Model-visible schema.
-      const schema = harness.ctx.tools.schemas().find(entry => entry.name === 'screen_shot')
+      const schema = harness.ctx.tools.getAll().find(entry => entry.name === 'screen_shot')
       expect(schema).toBeDefined()
       expect(schema?.parameters).toEqual(expect.objectContaining({
         type: 'object',
@@ -195,7 +195,7 @@ describe('tool three interfaces', () => {
       const observationId = (observed.value as { observationId: string }).observationId
 
       // Model-visible schema.
-      const schema = harness.ctx.tools.schemas().find(entry => entry.name === 'click')
+      const schema = harness.ctx.tools.getAll().find(entry => entry.name === 'click')
       expect(schema).toBeDefined()
       expect(schema?.parameters).toEqual(expect.objectContaining({
         type: 'object',

@@ -1,6 +1,6 @@
 /**
  * Shared test harness: REAL Cordis `Context`, REAL `SessionStore`/`Session`,
- * REAL `ToolRuntime`, REAL `ApprovalService` from the 0.1.1-rc.2 peers — plus
+ * REAL `ToolRuntime`, REAL `ApprovalService` from the 0.2.3-alpha.4 peers — plus
  * an in-memory desktop backend, an in-memory subprocess provider (a subclass
  * of the REAL `SubprocessRuntime`), a fake attachment store, and a
  * structurally complete fake agent (the harness driver class, not a service).
@@ -13,8 +13,11 @@
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { AttachmentStore, AttachmentId, type ImageAttachmentRef, type SaveImageAttachment } from '@deepseek-ai/dsh-attachment'
-import SessionStore, { SessionId, type Session } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId, type Session } from '@deepseek-ai/dsh-session'
+import type { SessionEvent, SessionHeader, SessionHeaderMeta, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import {
   SubprocessRuntime,
   type SubprocessCollectedOutputs,
@@ -24,7 +27,7 @@ import {
   type SubprocessSpawnSpec,
 } from '@deepseek-ai/dsh-subprocess'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import ApprovalService from '@deepseek-ai/dsh-user-approval'
 import {
   DshClickError,
@@ -71,6 +74,47 @@ export function makeOutcome(overrides: Partial<ActionOutcome> = {}): ActionOutco
     processAfter: { pid: 4242, executablePath: 'C:\\Apps\\demo.exe' },
     ...overrides,
   }
+}
+
+/** Optional seed/header knobs for {@link createSession}. */
+export interface CreateSessionOptions {
+  /** Full header to use instead of building one from `meta`. */
+  readonly header?: SessionHeader
+  /** Storage fields for the generated header. */
+  readonly meta?: SessionHeaderMeta
+  /** Seed events for a new session. */
+  readonly seed?: readonly SessionEvent[]
+  /** Inherited cut when `seed` is a fork image. */
+  readonly inheritedEventCount?: SessionLogOffset
+}
+
+/**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return, `session/created`
+ * announced). The effect releases the store entry and the data on unload.
+ * @param ctx - context owning the mounted `SessionStore`.
+ * @param id - explicit session id (the new API has no auto-id).
+ * @param options - optional header, seed, and inherited cut.
+ * @returns the entered and announced session.
+ */
+export function createSession(ctx: Context, id: SessionId, options: CreateSessionOptions = {}): Session {
+  const header = options.header ?? buildSessionHeader(id, options.meta)
+  const data = new ArraySessionData(checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'test: createSession')
+  return session
 }
 
 /** An in-memory desktop backend whose every call is scripted. */
@@ -312,16 +356,16 @@ export interface Harness {
 export async function mountHarness(options: HarnessOptions = {}): Promise<Harness> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
-  // 0.2.2: `ApprovalService` statically injects `sessionProjections`, so the
+  // 0.2.3: `ApprovalService` statically injects `sessionProjections`, so the
   // registry must exist before it mounts or the approval service never applies.
   // Direct construction binds the registry's own `session/event` listener to
   // THIS context; `ctx.plugin()` would mount it on a child scope whose listener
   // never sees root-emitted session events (production resolves the service at
   // composition level).
   new SessionProjectionRegistry(ctx)
-  const session = ctx.sessions.create(SessionId('dsh-click-harness'))
+  const session = createSession(ctx, SessionId('dsh-click-harness'))
   session.append('turn/start', { turn: 1 })
-  // Minimal prompt registry: `ToolRuntime` injects it, and 0.2.2's
+  // Minimal prompt registry: `ToolRuntime` injects it, and 0.2.3's
   // `ApprovalService` also registers one runtime-context section (so the stub
   // carries `context` / `getContextOrder`, not just `tools` / `section`).
   ctx.provide('systemPrompt', {
@@ -331,9 +375,10 @@ export async function mountHarness(options: HarnessOptions = {}): Promise<Harnes
     getContextOrder: () => 0,
   } as never)
   await ctx.plugin(ToolRuntime)
-  // 0.2.2: `ctx.tools.execute()` takes a whole batch and raw execution lives
-  // behind a pluggable executor; the native one keeps the tool bodies dispatchable.
-  await ctx.plugin(NativeToolExecutor)
+  // 0.2.3: `ctx.tools` is the service and `execute()` runs the batch natively,
+  // but lookups and dispatch resolve through a root registry plugin; the native
+  // root offers every tool this scope registers.
+  await ctx.plugin(NativeToolRegistry)
   const backend = options.backend ?? new FakeDesktopBackend()
 
   if (options.approval !== 'absent') {

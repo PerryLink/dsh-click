@@ -19,7 +19,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -38,6 +39,33 @@ const configPath = resolve(configArgument)
 // Resolve bare package rows from this repository's dependency tree so the
 // composition works with config files written anywhere (e.g. a temp dir).
 const configRequire = createRequire(resolve(import.meta.dirname, '../package.json'))
+
+/**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return, `session/created`
+ * announced). The effect releases the store entry and the data on unload.
+ * @param {import('@deepseek-ai/cordis').Context} ctx - context owning the store.
+ * @param {import('@deepseek-ai/dsh-session').SessionId} id - explicit session id.
+ * @returns {import('@deepseek-ai/dsh-session').Session} the entered and announced session.
+ */
+function createSession(ctx, id) {
+  const data = new ArraySessionData(checkSessionLog(id, buildSessionHeader(id), undefined, undefined, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'loader-runner: createSession')
+  return session
+}
 
 // A sealed scripted backend: it records the `maxSide` the screen_shot tool
 // forwards, so the runner can prove the Loader applied `maxScreenshotSide`.
@@ -105,13 +133,13 @@ try {
   // cordis 4.1.0 no longer rejects `loader.await()` when a row fails to apply:
   // the error settles on that row's fiber. Await every row fiber so an invalid
   // config or a missing inject still fails loud here on the real reason instead
-  // of surfacing as a missing registry entry. (0.2.2 upgrade fix; measured
-  // against loader 1.1.0.)
+  // of surfacing as a missing registry entry. (0.2.2 upgrade fix; re-measured
+  // against loader 1.2.0-alpha.3.)
   for (const entry of ctx.loader.entries()) await entry.fiber
   rethrowFirstFailedRow()
 
   // Authoritative registry: all eight tools are registered.
-  const schemas = ctx.tools.schemas()
+  const schemas = ctx.tools.getAll()
   const names = schemas.map(schema => schema.name)
   for (const expected of ['screen_shot', 'screen_read', 'click', 'type', 'scroll', 'key', 'app_list', 'app_launch']) {
     if (!names.includes(expected)) {
@@ -120,9 +148,9 @@ try {
   }
 
   // Real behavior through the real tools registry: screen_shot forwards the
-  // config-clamped `maxSide` to the backend. 0.2.2 dispatches a whole batch and
+  // config-clamped `maxSide` to the backend. 0.2.3 dispatches a whole batch and
   // settles one correlated result per call.
-  const session = ctx.sessions.create(SessionId('dsh-click-loader-runner'))
+  const session = createSession(ctx, SessionId('dsh-click-loader-runner'))
   const agent = /** @type {any} */ ({
     id: session.id,
     options: { provider: 'deepseek', model: 'demo-model' },

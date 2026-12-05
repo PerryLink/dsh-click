@@ -27,12 +27,21 @@ const TOOL_NAMES = ['screen_shot', 'screen_read', 'screen_find', 'click', 'type'
 /** One cordis.yml: real service rows, then the plugin row with config. */
 function configFor(pluginRow: string, configLines: string[] = []): string {
   return [
-    "- name: '@deepseek-ai/dsh-session'",
+    // 0.2.3: the session service moved out of `dsh-session` into the store
+    // plugin; the persisted data provider is the canonical `ctx.sessionData`
+    // service row, and SystemPrompt statically injects `sessionProjections`,
+    // so the projection registry must be composed before it.
+    "- id: session",
+    "  name: '@deepseek-ai/dsh-session-store'",
+    "- id: session-data-persisted",
+    "  name: '@deepseek-ai/dsh-session-data-persisted'",
+    "- name: '@deepseek-ai/dsh-session-projection'",
     "- name: '@deepseek-ai/dsh-system-prompt'",
     "- name: '@deepseek-ai/dsh-tools'",
-    // 0.2.2: batch execution lives behind a pluggable executor, so the composed
-    // profile must carry the executor row or every dispatch would find no provider.
-    "- name: '@deepseek-ai/dsh-tool-executor-native'",
+    // 0.2.3: batch execution is native to `ctx.tools`, but lookups and
+    // dispatch resolve through a root registry plugin, so the composed profile
+    // must carry the native root row.
+    "- name: '@deepseek-ai/dsh-tool-registry-native'",
     // `subprocess` is a hard inject of the plugin (the Windows helper spawns
     // through it), so the composed profile must carry the provider row.
     "- name: '@deepseek-ai/dsh-subprocess-local'",
@@ -87,7 +96,7 @@ describe('Loader composition (built entry)', () => {
     expect(summary.observationId).toMatch(/^[0-9a-f]{32}$/u)
   })
 
-  // Three sequential child processes, each importing the full 0.2.2 host graph
+  // Three sequential child processes, each importing the full 0.2.3 host graph
   // (tool executor + session projections included); on a drvfs/Windows mount a
   // single cold boot can take several seconds, so the 5 s default is below the
   // runner's own 120 s spawn budget.
