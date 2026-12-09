@@ -38,6 +38,8 @@ dsh plugin --profile <name> add dsh-click
 
 <sub>社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-click>（Gitee 为镜像）。</sub>
 
+> **与官方 CUA 的关系**：官方 `@deepseek-ai/dsh-cua-bundle` 随 CLI 安装，已覆盖 UIA 树、窗口截图、点击/输入/滚动、应用启动与授权。`dsh-click` 与它功能面高度重叠，保留的差异只有三条：`basedOn` 新鲜度拒绝、进程身份双校验、默认不抢前台（`focusFallback: never`）。当前只有 Windows（UIA）后端，`bundle.platforms` 已声明 `win32`；只需要官方能力时不必安装本插件。
+
 ## 它是什么
 
 ![dsh-click 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-click/main/docs/assets/dsh-click-demo.gif)

@@ -38,6 +38,8 @@ dsh plugin --profile <name> add dsh-click
 
 <sub>Community plugin, not affiliated with DeepSeek. Canonical repository: <https://github.com/PerryLink/dsh-click> (Gitee is a mirror).</sub>
 
+> **Relationship to the official CUA bundle**: the official `@deepseek-ai/dsh-cua-bundle` ships with the CLI and already covers the UIA tree, window screenshots, click/type/scroll, app launch and app-scoped authorization. `dsh-click` overlaps with it heavily; the differences kept here are only `basedOn` freshness rejection, double process-identity checks, and never stealing the foreground by default (`focusFallback: never`). The only backend today is Windows (UIA); `bundle.platforms` declares `win32`. If the official surface is enough, you do not need this plugin.
+
 ## What it is
 
 `dsh-click` gives the model a complete observe → act loop: `screen_read` returns a window’s accessibility tree (element ids, types, names, rectangles, supported patterns) plus pixel-location hints, or `screen_shot` captures an image; then `click` / `type` / `scroll` / `key` act on that same window by element id or coordinates. Every mutating action must cite a fresh observation (`basedOn`) — a changed screen or an expired observation is refused with a model-readable reason — and crosses `ctx.approval` by default, with the target process identity verified before and after. It does not steal foreground focus by default (`focusFallback: never`), and every observation and action lands as a sanitized `dsh-click/observed` / `dsh-click/action` audit event.

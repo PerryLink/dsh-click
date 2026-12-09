@@ -1,13 +1,14 @@
-# Windows helper smoke checklist (0.3.29+)
+# Windows helper smoke checklist (0.3.35+)
 
 Run on Windows 10/11 with Windows PowerShell 5.1 and a real desktop session.
 
 ## Setup
 
-1. Install `dsh-click@0.3.29` in a disposable DSH profile.
+1. Install `dsh-click@0.3.35` in a disposable DSH profile.
 2. Open Notepad and a second window (e.g. Explorer) so focus and occlusion are testable.
 3. Keep the DSH session visible; do not use a headless/RDP-disconnected session.
 4. On a HiDPI display, confirm the scaling (e.g. 200%) before comparing pixel values.
+5. The default `focusFallback` is `never`. Any step that requires the target to be foreground is a bug, not a pass.
 
 ## Input cases
 
@@ -16,8 +17,8 @@ Run on Windows 10/11 with Windows PowerShell 5.1 and a real desktop session.
 | 1 | `type` `补丁测试 patch OK：中文与 English 123 混排` into Notepad | Text appears, including CJK and full-width punctuation; the title shows unsaved. |
 | 2 | `key` `ctrl+s` in Notepad | Save dialog opens; no `op_Addition` / key-map error. |
 | 3 | `click` an element by `elementId` in a UIA-capable app | The element is invoked; no `Int32[]` conversion error. |
-| 4 | Focus Explorer, then `type` into a background Notepad window | Notepad is brought to the foreground and receives the text. |
-| 5 | `key` an accelerator in a background window | The target window is focused first; the shortcut applies to it. |
+| 4 | Focus Explorer, then `type` into a background Notepad window | Text lands in the background Notepad **without changing the foreground window**; with the default `focusFallback: never` a failed background injection returns a clear error instead of stealing focus. |
+| 5 | `key` an accelerator in a background window | The shortcut is posted to the target without focusing it; if the app requires focus, the call fails with `FOCUS_REQUIRED` rather than stealing the foreground. |
 | 6 | Type into an app that ignores posted `WM_CHAR` (classic Notepad, some Electron shells) | Text still appears through `SendInput`; it does not report success with no text. |
 
 ## Screen cases
