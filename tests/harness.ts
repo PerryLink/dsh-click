@@ -16,6 +16,7 @@ import { AttachmentStore, AttachmentId, type ImageAttachmentRef, type SaveImageA
 import { buildSessionHeader, checkSessionLog, SessionId, type Session } from '@deepseek-ai/dsh-session'
 import type { SessionEvent, SessionHeader, SessionHeaderMeta, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import {
@@ -99,7 +100,8 @@ export interface CreateSessionOptions {
  */
 export function createSession(ctx: Context, id: SessionId, options: CreateSessionOptions = {}): Session {
   const header = options.header ?? buildSessionHeader(id, options.meta)
-  const data = new ArraySessionData(checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'))
+  // 0.3.0: array data binds the `sessionData` service that creates it.
+  const data = new ArraySessionData(checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'), ctx.sessionData)
   const session = ctx.sessions.prepare(data, { mode: 'create' })
   ctx.effect(function* () {
     const detach = ctx.sessions.enter(session)
@@ -356,6 +358,12 @@ export interface Harness {
 export async function mountHarness(options: HarnessOptions = {}): Promise<Harness> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
+  // 0.3.0: `SessionProjectionRegistry` statically injects `sessionData`; the
+  // persisted provider is constructed on THIS context (like the registry
+  // below) so both bind the root event bus. Without it the registry never
+  // activates and every `sessionProjections.register()` fails inside the
+  // approval service.
+  new PersistedSessionDataService(ctx)
   // 0.2.3: `ApprovalService` statically injects `sessionProjections`, so the
   // registry must exist before it mounts or the approval service never applies.
   // Direct construction binds the registry's own `session/event` listener to

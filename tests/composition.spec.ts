@@ -11,7 +11,7 @@
  * @module dsh-click/test/composition.spec
  */
 
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -51,15 +51,38 @@ function configFor(pluginRow: string, configLines: string[] = []): string {
   ].join('\n')
 }
 
-function runRunner(configPath: string): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync(process.execPath, [runner, configPath], {
-    cwd: repositoryRoot,
-    encoding: 'utf8',
-    env: { ...process.env },
-    timeout: 120_000,
+/**
+ * Spawn one runner child and settle with its exit status and captured streams.
+ *
+ * Async on purpose: a blocking `spawnSync` monopolizes the vitest worker for
+ * the whole child lifetime, and once several cold boots queue behind each other
+ * that starves the worker's RPC past birpc's 60 s timeout. Vitest then reports
+ * an unhandled `Timeout calling "onTaskUpdate"` error (non-zero exit) even when
+ * every test passes. Spawning asynchronously keeps the worker responsive while
+ * the child imports the host graph.
+ * @param configPath - cordis.yml handed to the runner.
+ * @returns exit status and captured stdout/stderr.
+ */
+function runRunner(configPath: string): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [runner, configPath], {
+      cwd: repositoryRoot,
+      env: { ...process.env },
+    })
+    let stdout = ''
+    let stderr = ''
+    const timeout = setTimeout(() => child.kill(), 120_000)
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk })
+    child.on('error', (error) => {
+      clearTimeout(timeout)
+      reject(error)
+    })
+    child.on('close', (status) => {
+      clearTimeout(timeout)
+      resolve({ status, stdout, stderr })
+    })
   })
-  if (result.error !== undefined) throw result.error
-  return { status: result.status, stdout: result.stdout, stderr: result.stderr }
 }
 
 const temporaryRoot = mkdtempSync(join(tmpdir(), 'dsh-click-loader-'))
@@ -80,10 +103,14 @@ beforeAll(() => {
 }, 120_000)
 
 describe('Loader composition (built entry)', () => {
-  it('mounts the plugin, registers all nine tools, and applies its config', () => {
+  // 0.3.0: the composed graph (persisted session data provider + projection
+  // registry) costs ~10 s per cold boot on this drvfs workspace; the 5 s
+  // default is far below the runner's own 120 s spawn budget, so each test
+  // budgets its runner spawns explicitly.
+  it('mounts the plugin, registers all nine tools, and applies its config', async () => {
     const configPath = join(temporaryRoot, 'valid.yml')
     writeFileSync(configPath, configFor(pathToFileURL(builtEntry).href, ['maxScreenshotSide: 320']))
-    const evidence = runRunner(configPath)
+    const evidence = await runRunner(configPath)
     expect(evidence.status, `stdout:\n${evidence.stdout}\nstderr:\n${evidence.stderr}`).toBe(0)
     const marker = evidence.stdout.match(/DSH_LOADER_RESULT (.+)$/mu)
     expect(marker).not.toBeNull()
@@ -94,13 +121,13 @@ describe('Loader composition (built entry)', () => {
     // Config was applied: `maxScreenshotSide: 320` clamped the requested 9999.
     expect(summary.capturedMaxSide).toBe(320)
     expect(summary.observationId).toMatch(/^[0-9a-f]{32}$/u)
-  })
+  }, 120_000)
 
-  // Three sequential child processes, each importing the full 0.2.3 host graph
+  // Three sequential child processes, each importing the full 0.3.0 host graph
   // (tool executor + session projections included); on a drvfs/Windows mount a
-  // single cold boot can take several seconds, so the 5 s default is below the
-  // runner's own 120 s spawn budget.
-  it('rejects invalid config through the Loader for the expected reason', () => {
+  // single cold boot takes ~10 s here, so the 5 s default is below the runner's
+  // own 120 s spawn budget and the three boots need a matching total budget.
+  it('rejects invalid config through the Loader for the expected reason', async () => {
     const entryUrl = pathToFileURL(builtEntry).href
     const cases = [
       { lines: ['maxScreenshotSide: 100'], reason: /maxScreenshotSide/u },
@@ -110,13 +137,13 @@ describe('Loader composition (built entry)', () => {
     for (const entry of cases) {
       const configPath = join(temporaryRoot, 'invalid.yml')
       writeFileSync(configPath, configFor(entryUrl, entry.lines))
-      const evidence = runRunner(configPath)
+      const evidence = await runRunner(configPath)
       expect(evidence.status, `invalid config unexpectedly mounted:\n${entry.lines.join('\n')}`).not.toBe(0)
       expect(evidence.stderr, `failed for the wrong reason:\n${evidence.stderr}`).toMatch(entry.reason)
     }
-  }, 30_000)
+  }, 180_000)
 
-  it('rejects a default export through the Loader with the missing-inject reason', () => {
+  it('rejects a default export through the Loader with the missing-inject reason', async () => {
     const wrapper = join(temporaryRoot, 'default-export.mjs')
     const builtUrl = pathToFileURL(builtEntry).href
     writeFileSync(wrapper, [
@@ -126,10 +153,10 @@ describe('Loader composition (built entry)', () => {
     ].join('\n'))
     const configPath = join(temporaryRoot, 'invalid-default.yml')
     writeFileSync(configPath, configFor(pathToFileURL(wrapper).href))
-    const evidence = runRunner(configPath)
+    const evidence = await runRunner(configPath)
     expect(evidence.status).not.toBe(0)
     expect(evidence.stderr, `failed for the wrong reason:\n${evidence.stderr}`).toMatch(/without inject/u)
-  })
+  }, 120_000)
 })
 
 afterAll(() => {
