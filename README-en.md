@@ -7,7 +7,7 @@
 
 # dsh-click
 
-Current version `0.3.38`.
+Current version `0.3.39`.
 
 **See the screen, then act — every mutating click is gated, every observation and action is audited.**
 
@@ -149,9 +149,9 @@ model                           harness
 
 ### Examples
 
-![dsh-click: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-click/main/docs/assets/dsh-click-demo.gif)
+![dsh-click: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-click/main/docs/assets/dsh-click-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin’s real entry points; install once, then call one.
 

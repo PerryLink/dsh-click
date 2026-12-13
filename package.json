@@ -1,6 +1,6 @@
 {
   "name": "dsh-click",
-  "version": "0.3.38",
+  "version": "0.3.39",
   "description": "Windows-first native desktop control (UIA) for DeepSeek Harness: screen_shot, screen_read (accessibility tree + pixel description for text-only models), click/type/scroll/key, and app_list/app_launch — every mutating action gated by approval, never stealing foreground focus, with stale-observation rejection and process-identity checks",
   "repository": {
     "type": "git",
