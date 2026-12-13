@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: refresh the verified-host row in all five READMEs to `dsh-v0.3.0-rc.1` (2026-12-12) and add the missing `>=0.2.3-0 <0.3.0-0` arm to the stated `engines.dsh` so it matches `package.json`. No code/API change.
+
 ## [0.3.39] - 2026-12-13
 
 ### Changed
