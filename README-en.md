@@ -7,7 +7,7 @@
 
 # dsh-click
 
-Current version `0.3.40`.
+Current version `0.3.41`.
 
 **See the screen, then act — every mutating click is gated, every observation and action is audited.**
 
