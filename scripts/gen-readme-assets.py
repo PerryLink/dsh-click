@@ -43,12 +43,15 @@ Requires:  Python 3.10+ with Pillow; Windows fonts msyh.ttc / msyhbd.ttc /
 """
 from __future__ import annotations
 
+import json
 import os
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "assets")
+with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as _fh:
+    PACKAGE_VERSION = json.load(_fh)["version"]
 
 FONT_CJK = r"C:\Windows\Fonts\msyh.ttc"
 FONT_CJK_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
@@ -202,7 +205,7 @@ HERO = {
         value=["看见屏幕，也让它动手。", "每次变更都先过安全边界。"],
         sub="UIA 读屏 + 像素提示，动作前复核新鲜度",
         meta="Windows 优先 · 默认审批 · 不抢前台 · 审计脱敏",
-        foot="Apache-2.0 · v0.3.27 · PerryLink DSH plugin family",
+        foot=f"Apache-2.0 · v{PACKAGE_VERSION} · PerryLink DSH plugin family",
         win_title="记事本 — 笔记.txt",
         btn="保存",
         field_label="e12 · Edit · value",
@@ -226,7 +229,7 @@ HERO = {
         value=["See the screen, then act.", "Every mutation crosses a gate."],
         sub="UIA tree + pixel hints, checked before acting",
         meta="Windows-first · approval on · never steals focus",
-        foot="Apache-2.0 · v0.3.27 · PerryLink DSH plugin family",
+        foot=f"Apache-2.0 · v{PACKAGE_VERSION} · PerryLink DSH plugin family",
         win_title="Notepad — notes.txt",
         btn="Save",
         field_label="e12 · Edit · value",
