@@ -7,13 +7,13 @@
 
 # dsh-click
 
-当前版本 `0.3.41`。
+当前版本 `0.3.42`。
 
 **让模型看见屏幕、动手操作——每个变更动作都过审批，每次观察与操作都留审计。**
 
 面向 DeepSeek Harness 的原生桌面控制插件（Windows 优先）：无障碍树与像素提示让纯文本模型也能“看”，窗口级点击与输入让模型“动”，审批、新鲜度与进程身份校验守在中间。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -38,7 +38,7 @@ dsh plugin --profile <name> add dsh-click
 
 <sub>社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-click>（Gitee 为镜像）。</sub>
 
-> **与官方 CUA 的关系**：官方 `@deepseek-ai/dsh-cua-bundle` 随 CLI 安装，已覆盖 UIA 树、窗口截图、点击/输入/滚动、应用启动与授权。`dsh-click` 与它功能面高度重叠，保留的差异只有三条：`basedOn` 新鲜度拒绝、进程身份双校验、默认不抢前台（`focusFallback: never`）。当前只有 Windows（UIA）后端，`bundle.platforms` 已声明 `win32`；只需要官方能力时不必安装本插件。
+> **与官方 Computer Use（CUA）的关系**：官方 Computer Use 现为内置 `ui-cua` 设置（0.3.0-rc.3 起在 macOS 与 Windows 上默认开启，不再随 CLI 安装单独 bundle；原 `@deepseek-ai/dsh-cua-bundle` 已于 0.3.0-rc.2 退役）。`dsh-click` 与它功能面高度重叠，保留的差异只有三条：`basedOn` 新鲜度拒绝、进程身份双校验、默认不抢前台（`focusFallback: never`）。当前只有 Windows（UIA）后端，`bundle.platforms` 已声明 `win32`；只需要官方内置能力时不必安装本插件；要关闭内置开关，在 profile patch 中为 `ui-cua` 配置 `config.enabled: false`。
 
 ## 它是什么
 
@@ -307,7 +307,7 @@ profile patch 中的覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1`（GitHub tag，2026-12-12 已核验）。已于 2026-11-18 对照 `dsh-v0.1.7-alpha.1` master checkout 核验（完整门禁链 + profile 安装冒烟）。`engines.dsh`：`>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4`（GitHub tag，2026-12-18 已核验）。已于 2026-11-18 对照 `dsh-v0.1.7-alpha.1` master checkout 核验（完整门禁链 + profile 安装冒烟）。`engines.dsh`：`>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | 平台 | **Windows 优先**（UIAutomation + Win32 输入，经内置 PowerShell helper）；macOS/Linux 后端已预留，失败时以明确原因关闭 |
 | 模型 | 纯文本模型完整可用（`screen_read` 输出结构化文本）；视觉模型额外获得 `screen_shot` 图像 |

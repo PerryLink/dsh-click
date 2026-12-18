@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.42] - 2026-12-18
+
+- Compatibility: verify against DeepSeek Harness 0.3.0-rc.4 (2026-12-18) and refresh all five README verification stamps and compatibility rows; devDependencies and toolchain pins are aligned to 0.3.0-rc.4 (cordis 4.2.1, schemastery 3.20.1, loader/include 1.2.1).
+- Docs: rewrite the CUA relationship note in `README.md`/`README-en.md` and add it to `README-es.md`/`README-hi.md`/`README-pt.md`. Official Computer Use is now the built-in `ui-cua` setting (enabled by default on macOS/Windows since 0.3.0-rc.3); `@deepseek-ai/dsh-cua-bundle` was retired in 0.3.0-rc.2. The dsh-click differentiators are unchanged (basedOn freshness, double process-identity checks, focusFallback: never). No runtime code/API change.
+
 ## [0.3.41] - 2026-12-15
 
 ### Fixed

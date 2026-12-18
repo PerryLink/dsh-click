@@ -11,7 +11,7 @@
 
 DeepSeek Harness के लिए नेटिव डेस्कटॉप नियंत्रण (Windows पहले): accessibility tree और pixel संकेत टेक्स्ट-मात्र मॉडल को «देखने» देते हैं, विंडो-स्कोप वाला क्लिक और इनपुट उसे «काम करने» देते हैं, और बीच में मंज़ूरी, ताज़गी तथा प्रक्रिया-पहचान की जाँचें रहती हैं।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -35,6 +35,8 @@ dsh plugin --profile <name> add dsh-click
 </div>
 
 <sub>सामुदायिक प्लगइन, DeepSeek से असंबद्ध। कैनोनिकल रिपॉज़िटरी: <https://github.com/PerryLink/dsh-click> (Gitee एक मिरर है)।</sub>
+
+> **आधिकारिक Computer Use (CUA) से संबंध**: आधिकारिक Computer Use अब अंतर्निहित `ui-cua` सेटिंग है (0.3.0-rc.3 से macOS और Windows पर डिफ़ॉल्ट रूप से सक्षम; अब अलग bundle नहीं बनता और `@deepseek-ai/dsh-cua-bundle` 0.3.0-rc.2 में रिटायर हो गया)। `dsh-click` इससे बहुत अधिक ओवरलैप करता है; यहाँ रखे गए अंतर केवल `basedOn` ताज़गी अस्वीकृति, प्रक्रिया-पहचान की दोहरी जाँच, और डिफ़ॉल्ट रूप से foreground न चुराना (`focusFallback: never`) हैं। आज एकमात्र backend Windows (UIA) है; `bundle.platforms` `win32` घोषित करता है। यदि अंतर्निहित सतह पर्याप्त है, तो यह प्लगइन आवश्यक नहीं; इसे बंद करने के लिए प्रोफ़ाइल patch में `ui-cua` पंक्ति पर `config.enabled: false` रखें।
 
 ## यह क्या है
 
@@ -303,7 +305,7 @@ Error: dsh-click backend unavailable on linux: Linux backend is reserved but not
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (GitHub tag, 2026-12-12 को सत्यापित)। 2026-11-18 को `dsh-v0.1.7-alpha.1` master checkout के विरुद्ध सत्यापित (पूर्ण गेट शृंखला + profile इंस्टॉल स्मोक)। `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (GitHub tag, 2026-12-18 को सत्यापित)। 2026-11-18 को `dsh-v0.1.7-alpha.1` master checkout के विरुद्ध सत्यापित (पूर्ण गेट शृंखला + profile इंस्टॉल स्मोक)। `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | प्लेटफ़ॉर्म | **Windows पहले** (UIAutomation + Win32 इनपुट, साथ में PowerShell helper); macOS/Linux backend आरक्षित हैं और स्पष्ट कारण के साथ फेल-क्लोज़्ड होते हैं |
 | मॉडल | केवल-टेक्स्ट मॉडल पूर्ण रूप से समर्थित (`screen_read` संरचित टेक्स्ट देता है); विज़न मॉडल को अतिरिक्त रूप से `screen_shot` चित्र मिलते हैं |

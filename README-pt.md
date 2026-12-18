@@ -11,7 +11,7 @@
 
 Controle nativo do desktop para o DeepSeek Harness (Windows primeiro): a árvore de acessibilidade e as dicas de píxeis deixam um modelo só de texto «ver», o clique e a entrada com escopo de janela deixam-no «agir», e a aprovação, a frescura e a identidade do processo ficam pelo meio.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -35,6 +35,8 @@ dsh plugin --profile <name> add dsh-click
 </div>
 
 <sub>Plugin da comunidade, sem afiliação com a DeepSeek. Repositório canônico: <https://github.com/PerryLink/dsh-click> (o Gitee é um espelho).</sub>
+
+> **Relação com o Computer Use (CUA) oficial**: o Computer Use oficial agora é uma configuração integrada `ui-cua` (ativada por padrão no macOS e no Windows desde 0.3.0-rc.3; não há mais um bundle separado, e `@deepseek-ai/dsh-cua-bundle` foi aposentado em 0.3.0-rc.2). O `dsh-click` se sobrepõe bastante a ele; as diferenças mantidas aqui são apenas a rejeição por frescor `basedOn`, a verificação dupla de identidade do processo e o fato de nunca roubar o primeiro plano por padrão (`focusFallback: never`). Hoje o único backend é o Windows (UIA); `bundle.platforms` declara `win32`. Se a superfície integrada for suficiente, você não precisa deste plugin; para desativá-la, defina `config.enabled: false` na linha `ui-cua` do patch do perfil.
 
 ## O que é
 
@@ -303,7 +305,7 @@ O `dsh-click` expõe apenas uma superfície de ferramentas e não entra nos seam
 
 | Superfície | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (tag do GitHub, verificado em 2026-12-12). Verificado em 2026-11-18 contra o checkout master `dsh-v0.1.7-alpha.1` (cadeia completa de portões + smoke de instalação de perfil). `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (tag do GitHub, verificado em 2026-12-18). Verificado em 2026-11-18 contra o checkout master `dsh-v0.1.7-alpha.1` (cadeia completa de portões + smoke de instalação de perfil). `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Plataformas | **Windows primeiro** (UIAutomation + entrada Win32, via um helper PowerShell incluído); os backends de macOS/Linux estão reservados e falham fechados com um motivo claro |
 | Modelo | Modelos só de texto totalmente suportados (`screen_read` devolve texto estruturado); modelos de visão recebem além disso imagens do `screen_shot` |

@@ -7,13 +7,13 @@
 
 # dsh-click
 
-Current version `0.3.41`.
+Current version `0.3.42`.
 
 **See the screen, then act — every mutating click is gated, every observation and action is audited.**
 
 Native desktop control for DeepSeek Harness (Windows first): an accessibility tree plus pixel hints let text-only models “see”, window-scoped click and input let them “act”, and approval, freshness, and process-identity checks sit in between.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -38,7 +38,7 @@ dsh plugin --profile <name> add dsh-click
 
 <sub>Community plugin, not affiliated with DeepSeek. Canonical repository: <https://github.com/PerryLink/dsh-click> (Gitee is a mirror).</sub>
 
-> **Relationship to the official CUA bundle**: the official `@deepseek-ai/dsh-cua-bundle` ships with the CLI and already covers the UIA tree, window screenshots, click/type/scroll, app launch and app-scoped authorization. `dsh-click` overlaps with it heavily; the differences kept here are only `basedOn` freshness rejection, double process-identity checks, and never stealing the foreground by default (`focusFallback: never`). The only backend today is Windows (UIA); `bundle.platforms` declares `win32`. If the official surface is enough, you do not need this plugin.
+> **Relationship to the official Computer Use (CUA)**: official Computer Use is built into DSH as the `ui-cua` setting (enabled by default on macOS and Windows since 0.3.0-rc.3; no separate bundle is installed, and the retired `@deepseek-ai/dsh-cua-bundle` was removed in 0.3.0-rc.2). `dsh-click` overlaps with it heavily; the differences kept here are only `basedOn` freshness rejection, double process-identity checks, and never stealing the foreground by default (`focusFallback: never`). The only backend today is Windows (UIA); `bundle.platforms` declares `win32`. If the built-in Computer Use surface is enough, you do not need this plugin; to keep it off, set `config.enabled: false` on the `ui-cua` row in your profile patch.
 
 ## What it is
 
@@ -307,7 +307,7 @@ Observations are produced on demand: `screen_read` only walks the accessibility 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (GitHub tag, verified 2026-12-12). Verified 2026-11-18 against the `dsh-v0.1.7-alpha.1` master checkout (full gate chain + profile install smoke). `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (GitHub tag, verified 2026-12-18). Verified 2026-11-18 against the `dsh-v0.1.7-alpha.1` master checkout (full gate chain + profile install smoke). `engines.dsh`: `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.9.0` |
 | Platforms | **Windows first** (UIAutomation + Win32 input, via a bundled PowerShell helper); macOS/Linux backends are reserved and fail closed with a clear reason |
 | Model | Text-only models fully supported (`screen_read` returns structured text); vision models additionally get `screen_shot` images |
