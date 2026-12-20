@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.43] - 2026-12-20
+
+- Add v2 modules, tests and main-entry wiring.
+
+
 ## [0.3.42] - 2026-12-18
 
 - Compatibility: verify against DeepSeek Harness 0.3.0-rc.4 (2026-12-18) and refresh all five README verification stamps and compatibility rows; devDependencies and toolchain pins are aligned to 0.3.0-rc.4 (cordis 4.2.1, schemastery 3.20.1, loader/include 1.2.1).
