@@ -1,7 +1,7 @@
 {
   "name": "dsh-click",
   "version": "0.3.43",
-  "description": "Windows-first native desktop control (UIA) for DeepSeek Harness: screen_shot, screen_read (accessibility tree + pixel description for text-only models), click/type/scroll/key, and app_list/app_launch — every mutating action gated by approval, never stealing foreground focus, with stale-observation rejection and process-identity checks",
+  "description": "Windows native desktop control (UIA) for DeepSeek Harness: screen_shot, screen_read (accessibility tree + pixel hints), click/type/scroll/key, and app_list/launch — approval-gated, no focus stealing, with stale-observation and PID checks.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PerryLink/dsh-click.git"
@@ -112,8 +112,8 @@
     "screen-reader"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.9.0",
-    "dsh": ">=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "packageManager": "pnpm@11.7.0",
   "peerDependencies": {
@@ -147,7 +147,7 @@
     "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
     "@deepseek-ai/dsh-user-approval": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "3.20.1",
-    "@types/node": "^22.19.0",
+    "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "3.2.0",
     "oxlint": "0.18.1",
     "vitest": "^3.2.0",

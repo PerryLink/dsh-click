@@ -3,7 +3,7 @@
 # Every key below is a Config field (Schemastery schema); invalid values fail
 # the profile load loudly. See README.md "Configuration" for the full table.
 - insert:
-    - id: dsh-click
+    - id: perrylink-click
       name: dsh-click
       config:
         # Gate every mutating action (click/type/scroll/key/app_launch) behind
