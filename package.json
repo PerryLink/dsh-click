@@ -35,6 +35,7 @@
     "README-es.md",
     "README-pt.md",
     "README-hi.md",
+    "docs/*.md",
     "docs/assets/*",
     "LICENSE",
     "locale/*.json",
@@ -100,10 +101,8 @@
     }
   },
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "deepseek",
     "cordis",
     "computer-use",
     "windows-automation",
