@@ -85,7 +85,7 @@ dsh plugin --profile web add dsh-click
 ## संगतता
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · प्लेटफ़ॉर्म `win32` · प्रोटोकॉल `harness-profile` · लाइसेंस `Apache-2.0`
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · प्लेटफ़ॉर्म `win32` · प्रोटोकॉल `harness-profile` · लाइसेंस `Apache-2.0`
 <!-- automd:compat -->
 
 ## एक्सटेंशन और उन्नत उपयोग

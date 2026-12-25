@@ -85,7 +85,7 @@ The 8 most common configuration keys are listed below. For all 17 keys, types, a
 ## Compatibility
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · Platform `win32` · Protocol `harness-profile` · License `Apache-2.0`
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · Platform `win32` · Protocol `harness-profile` · License `Apache-2.0`
 <!-- automd:compat -->
 
 ## Extensions & Advanced Usage
