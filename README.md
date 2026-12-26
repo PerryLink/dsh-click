@@ -31,7 +31,9 @@ dsh plugin --profile web add dsh-click
 ```
 
 2. 重启对应的 DSH profile，使 9 个桌面观察与操作工具注册生效。
-3. 在会话中先让模型调用 `app_list` 或 `screen_read` 获取窗口句柄与 `observationId`，再基于该 `observationId` 触发点击或输入，并在审批卡片中确认写入操作。
+3. 在会话中先发一条只读指令验活（例如：“调用 `app_list` 列出当前桌面可见窗口，并用 `screen_read` 读取记事本控件树”），获取 `observationId` 后再基于该 `observationId` 触发点击或输入，并在审批卡片中确认写入操作。
+
+> **运行环境提示**：仅支持 **Windows**（基于原生 Windows UIA）；受 Windows UIPI 隔离限制，普通权限启动的 DSH 无法操作以管理员权限运行的窗口（如任务管理器）。
 
 ## 核心能力
 

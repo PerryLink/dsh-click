@@ -31,7 +31,9 @@ dsh plugin --profile web add dsh-click
 ```
 
 2. Restart the DSH profile so the 9 observation and action tools register.
-3. Ask the model to call `app_list` or `screen_read` first to obtain a window handle and `observationId`, then perform mutating actions referencing that `observationId` via the approval prompt.
+3. Run a safe read-only first prompt in chat (for example: *"Call `app_list` to list visible desktop windows and read the Notepad control tree with `screen_read`"*), then perform approval-gated mutating actions referencing the returned `observationId`.
+
+> **Platform note**: **Windows only** (native Windows UIA). Due to Windows UIPI isolation, a standard-privilege DSH process cannot interact with elevated Administrator windows (such as Task Manager).
 
 ## Core Capabilities
 
