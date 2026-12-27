@@ -35,6 +35,11 @@ dsh plugin --profile web add dsh-click
 
 > **运行环境提示**：仅支持 **Windows**（基于原生 Windows UIA）；受 Windows UIPI 隔离限制，普通权限启动的 DSH 无法操作以管理员权限运行的窗口（如任务管理器）。
 
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
+
 ## 核心能力
 
 - **无障碍树 + 像素双通道观察**：`screen_read` 提取窗口控件层级与元素 ID（如 `e12`、`e13`），`screen_shot` 抓取目标窗口或屏幕图像，纯文本模型与多模态模型均可使用。
@@ -87,7 +92,7 @@ dsh plugin --profile web add dsh-click
 ## 兼容性
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 平台 `win32` · 协议 `harness-profile` · 许可证 `Apache-2.0`
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · 平台 `win32` · 协议 `harness-profile` · 许可证 `Apache-2.0`
 <!-- automd:compat -->
 
 ## 扩展与进阶

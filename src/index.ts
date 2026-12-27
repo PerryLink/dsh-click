@@ -79,6 +79,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
 
   // OCR is optional and probed at mount: tesseract only when enabled and the
   // subprocess service is present; otherwise it fails closed per call.
+  const fiber = (ctx as { fiber?: { uid?: number; signal?: AbortSignal } }).fiber
+  const generation = fiber?.uid
   const subprocess = ctx.get('subprocess') as SubprocessRuntime | undefined
   const ocr: OcrProvider = resolved.ocr.enabled && subprocess !== undefined
     ? await probeTesseract(subprocess, resolved.ocr.command, resolved.ocr.language)
@@ -86,6 +88,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         'ocr-disabled',
         resolved.ocr.enabled ? 'the subprocess service is not mounted' : 'OCR is disabled by config',
       )
+  if (fiber?.signal?.aborted || (generation !== undefined && (ctx as { fiber?: { uid?: number } }).fiber?.uid !== generation)) return
 
   // Visual grounding is an independent provider seam; real deployments may
   // pre-select one under 'dsh-click/grounding', defaulting to unavailable.
