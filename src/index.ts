@@ -70,6 +70,8 @@ export { centerOf, screenBoxFor } from './vision/index.ts'
  * @param config - raw loader config; defaults applied through {@link resolveConfig}.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; uid?: number; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   // Optional test seam: an embedding context may pre-select the backend under
   // 'dsh-click/backend'; real deployments fall through to platform selection.
@@ -79,7 +81,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
 
   // OCR is optional and probed at mount: tesseract only when enabled and the
   // subprocess service is present; otherwise it fails closed per call.
-  const fiber = (ctx as { fiber?: { uid?: number; signal?: AbortSignal } }).fiber
   const generation = fiber?.uid
   const subprocess = ctx.get('subprocess') as SubprocessRuntime | undefined
   const ocr: OcrProvider = resolved.ocr.enabled && subprocess !== undefined
@@ -88,7 +89,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         'ocr-disabled',
         resolved.ocr.enabled ? 'the subprocess service is not mounted' : 'OCR is disabled by config',
       )
-  if (fiber?.signal?.aborted || (generation !== undefined && (ctx as { fiber?: { uid?: number } }).fiber?.uid !== generation)) return
+  if (fiber?.isDisposed || fiber?.signal?.aborted || (generation !== undefined && (ctx as { fiber?: { uid?: number } }).fiber?.uid !== generation)) return
 
   // Visual grounding is an independent provider seam; real deployments may
   // pre-select one under 'dsh-click/grounding', defaulting to unavailable.

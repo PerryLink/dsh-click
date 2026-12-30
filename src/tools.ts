@@ -156,7 +156,7 @@ export function screenShotTool(services: ToolServices) {
   return defineTool({
     name: 'screen_shot',
     description:
-      'Capture a screenshot of a desktop window, or of the primary screen when no target is given (a target-less shot never captures the foreground window). Window captures ask the window to paint itself with PrintWindow(PW_RENDERFULLCONTENT) first, so they are independent of other windows stacked on top; captureMethod reports which path produced the pixels. Returns an observationId that later actions cite in `basedOn`. When the current model accepts images the result includes the image; otherwise it includes a text description. Read-only: never needs approval.',
+      'Capture a screenshot of a desktop window, or of the primary screen when no target is given (a target-less shot never captures the foreground window). Window captures ask the window to paint…',
     parameters: {
       target: {
         type: 'object',
@@ -239,6 +239,7 @@ export function screenShotTool(services: ToolServices) {
         return blocks
       },
     },
+    isConcurrencySafe: () => true,
     timeoutMs: config.helperTimeoutMs + 15_000,
     async execute(args, exec) {
       backendGuard(services)
@@ -311,7 +312,7 @@ export function screenReadTool(services: ToolServices) {
   return defineTool({
     name: 'screen_read',
     description:
-      'Read a desktop window as structured text: its accessibility tree (element ids, types, names, rectangles, supported patterns) plus pixel-location hints with colors. Returns an observationId that later actions cite in `basedOn`; elements are addressed by their elementId. Read-only: never needs approval.',
+      'Read a desktop window as structured text: its accessibility tree (element ids, types, names, rectangles, supported patterns) plus pixel-location hints with colors. Returns an observationId that…',
     parameters: {
       target: {
         type: 'object',
@@ -419,6 +420,7 @@ export function screenReadTool(services: ToolServices) {
         return [{ type: 'text', text: lines.join('\n') }]
       },
     },
+    isConcurrencySafe: () => true,
     timeoutMs: config.helperTimeoutMs + 15_000,
     async execute(args, exec) {
       backendGuard(services)
@@ -467,7 +469,7 @@ export function screenFindTool(services: ToolServices) {
   return defineTool({
     name: 'screen_find',
     description:
-      'Find clickable text (or a described visual target) in a desktop window that exposes no accessibility tree, via OCR and optional visual grounding. Returns screen-coordinate targets plus an observationId; later `click` calls address a target by its (x, y) coordinates and cite this observationId in `basedOn`. Read-only: never needs approval.',
+      'Find clickable text (or a described visual target) in a desktop window that exposes no accessibility tree, via OCR and optional visual grounding. Returns screen-coordinate targets plus an…',
     parameters: {
       target: {
         type: 'object',
@@ -550,6 +552,7 @@ export function screenFindTool(services: ToolServices) {
         return [{ type: 'text', text: lines.join('\n') }]
       },
     },
+    isConcurrencySafe: () => true,
     timeoutMs: config.helperTimeoutMs + 30_000,
     async execute(args, exec) {
       backendGuard(services)
@@ -690,7 +693,7 @@ export function clickTool(services: ToolServices) {
   return defineTool({
     name: 'click',
     description:
-      'Click an element or a coordinate inside an observed desktop window. Requires `basedOn` (a fresh observationId from screen_shot/screen_read); the call fails if the screen changed since that observation. Never steals foreground focus. Requires approval unless the window is allowlisted.',
+      'Click an element or a coordinate inside an observed desktop window. Requires `basedOn` (a fresh observationId from screen_shot/screen_read); the call fails if the screen changed since that…',
     parameters: {
       ...basedOnParameters,
       target: {
@@ -752,7 +755,7 @@ export function typeTool(services: ToolServices) {
   return defineTool({
     name: 'type',
     description:
-      'Type text into an editable element of an observed desktop window (addressed by elementId from screen_read; the element must expose a value pattern). Requires `basedOn`; fails if the screen changed since that observation. Never steals foreground focus. Requires approval unless the window is allowlisted. On failure the previous control text is restored when rollback is enabled.',
+      'Type text into an editable element of an observed desktop window (addressed by elementId from screen_read; the element must expose a value pattern). Requires `basedOn`; fails if the screen…',
     parameters: {
       ...basedOnParameters,
       elementId: { type: 'string', description: 'Editable element id from screen_read.', required: true as const },
@@ -802,7 +805,7 @@ export function scrollTool(services: ToolServices) {
   return defineTool({
     name: 'scroll',
     description:
-      'Scroll an element (by elementId) or the observed window. Requires `basedOn`; fails if the screen changed since that observation. Never steals foreground focus. Requires approval unless the window is allowlisted.',
+      'Scroll an element (by elementId) or the observed window. Requires `basedOn`; fails if the screen changed since that observation. Never steals foreground focus. Requires approval unless the…',
     parameters: {
       ...basedOnParameters,
       elementId: { type: 'string', description: 'Optional scrollable element id from screen_read; omitted = scroll the window itself.' },
@@ -854,7 +857,7 @@ export function keyTool(services: ToolServices) {
   return defineTool({
     name: 'key',
     description:
-      'Send a key combination (e.g. "Ctrl+S", "Enter", "Alt+F4") to an observed desktop window via posted window messages. Requires `basedOn`; fails if the screen changed since that observation. Never steals foreground focus — applications that ignore posted input will not react; prefer click/type for those. Requires approval unless the window is allowlisted.',
+      'Send a key combination (e.g. "Ctrl+S", "Enter", "Alt+F4") to an observed desktop window via posted window messages. Requires `basedOn`; fails if the screen changed since that observation. Never…',
     parameters: {
       ...basedOnParameters,
       keys: { type: 'string', description: 'Key combination, e.g. "Ctrl+S" or "Enter".', required: true as const },
@@ -897,7 +900,7 @@ export function appListTool(services: ToolServices) {
   return defineTool({
     name: 'app_list',
     description:
-      'List running desktop applications and their visible windows (windowId, title, process id, executable path). Read-only: never needs approval. Use the returned windowIds as screen_shot/screen_read targets. Minimized windows are listed with minimized: true and no rect (Windows reports a -32000 placeholder while iconified); restore them before capturing.',
+      'List running desktop applications and their visible windows (windowId, title, process id, executable path). Read-only: never needs approval. Use the returned windowIds as…',
     parameters: {},
     output: {
       schema: {
@@ -964,6 +967,7 @@ export function appListTool(services: ToolServices) {
         return [{ type: 'text', text: lines.join('\n') }]
       },
     },
+    isConcurrencySafe: () => true,
     timeoutMs: config.helperTimeoutMs + 15_000,
     async execute(_args, exec) {
       backendGuard(services)
@@ -993,7 +997,7 @@ export function appLaunchTool(services: ToolServices) {
   return defineTool({
     name: 'app_launch',
     description:
-      'Launch a desktop application by name (e.g. "notepad") or executable path, with optional arguments. Requires approval unless requireApproval is off or the name/path is allowlisted. Returns the new process identity.',
+      'Launch a desktop application by name (e.g. "notepad") or executable path, with optional arguments. Requires approval unless requireApproval is off or the name/path is allowlisted. Returns the…',
     parameters: {
       name: { type: 'string', description: 'Application name (resolved through the executable search path) or full path.', required: true as const },
       args: { type: 'array', items: { type: 'string' }, description: 'Optional command-line arguments.' },

@@ -224,23 +224,41 @@ export class HelperBackend implements DesktopBackend {
     // (slow PATH, UNC entry, cold AV scanner) must not escape the helper budget. The
     // old order awaited resolvePowershell() first, so a hang there could burn the whole
     // harness tool timeout before any helper process existed (#38).
-    const deadline = AbortSignal.timeout(this.config.helperTimeoutMs)
-    const fused = signal === undefined ? deadline : AbortSignal.any([signal, deadline])
-    const executable = await this.resolvePowershell(fused)
-    const handle = this.subprocess.spawn({
-      argv: [executable, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', helperPath],
-      cwd: process.cwd(),
-      stdio: {
-        stdin: { data: JSON.stringify(request) },
-        stdout: { maxBytes: this.config.maxHelperOutputBytes },
-        stderr: { maxBytes: 64 * 1024 },
-      },
-      graceMs: 5_000,
-      signal: fused,
-    })
-    const outcome = await handle.done
-    const stdoutText = handle.collected.stdout?.readFrom(0).text ?? ''
-    const stderrText = handle.collected.stderr?.readFrom(0).text ?? ''
+    const controller = new AbortController()
+    const onCallerAbort = () => controller.abort(signal?.reason)
+    if (signal?.aborted) {
+      controller.abort(signal.reason)
+    } else {
+      signal?.addEventListener('abort', onCallerAbort, { once: true })
+    }
+    const timer = setTimeout(() => {
+      controller.abort(new DOMException(`helper "${op}" timed out after ${this.config.helperTimeoutMs}ms`, 'TimeoutError'))
+    }, this.config.helperTimeoutMs)
+    timer.unref?.()
+    const spawnSubprocess = this.subprocess.spawn
+    let outcome: Awaited<ReturnType<typeof spawnSubprocess>['done']>
+    let stdoutText = ''
+    let stderrText = ''
+    try {
+      const executable = await this.resolvePowershell(controller.signal)
+      const handle = this.subprocess.spawn({
+        argv: [executable, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', helperPath],
+        cwd: process.cwd(),
+        stdio: {
+          stdin: { data: JSON.stringify(request) },
+          stdout: { maxBytes: this.config.maxHelperOutputBytes },
+          stderr: { maxBytes: 64 * 1024 },
+        },
+        graceMs: 5_000,
+        signal: controller.signal,
+      })
+      outcome = await handle.done
+      stdoutText = handle.collected.stdout?.readFrom(0).text ?? ''
+      stderrText = handle.collected.stderr?.readFrom(0).text ?? ''
+    } finally {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onCallerAbort)
+    }
     if (outcome.exitCode !== 0) {
       const tail = stderrText.trim().split(/\r?\n/u).slice(-3).join(' | ')
       throw new DshClickError(
