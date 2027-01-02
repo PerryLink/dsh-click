@@ -1,14 +1,25 @@
-// Five-language README sync gate (the Chinese README.md is the source of truth).
+// Eleven-language README sync gate (the Chinese README.md is the source of truth).
 // Every checked README must carry the same number of `## ` sections as the
-// Chinese source, state the install command, and contain every
-// configuration-table key. Section headings may be translated; key names are
-// code tokens and stay identical across languages.
+// Chinese source, state the install command, contain every configuration-table
+// key, and link to all 10 peer language READMEs.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README.md', 'README-en.md', 'README-es.md', 'README-pt.md', 'README-hi.md']
+const FILES = [
+  'README.md',
+  'README-en.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-click'
 
 const failures = []
@@ -23,17 +34,14 @@ const read = (file) => {
 
 const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
 
-// Configuration-table keys: every backtick-quoted token in the first cell of
-// each row under the "## 配置" / "## Configuration" section (until the next
-// `## ` heading), skipping Markdown table header and separator rows.
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
-  const start = lines.findIndex(line => /^##\s+(?:配置|Configuration)\s*$/u.test(line))
+  const start = lines.findIndex(line => /^##\s+(?:配置|Configuration|設定|설정|कॉन्फ़िगरेशन|Configuración|Configuração|Konfiguration|Конфигурация)\s*$/u.test(line))
   if (start === -1) return []
   const end = lines.findIndex((line, index) => index > start && /^##\s+/u.test(line))
   const section = lines.slice(start, end === -1 ? undefined : end)
   const keys = []
-  const HEADER_CELLS = new Set(['Key', 'Option', 'Name', 'Setting', 'Field', '键', '配置键', '配置项', '参数', '选项', '字段'])
+  const HEADER_CELLS = new Set(['Key', 'Option', 'Name', 'Setting', 'Field', '键', '配置键', '配置项', '参数', '选项', '字段', '設定鍵', '設定キー', '설정 키', 'Clé', 'Schlüssel', 'Ключ'])
   for (let i = 0; i < section.length; i++) {
     const line = section[i]
     if (!line.startsWith('|')) continue
@@ -67,6 +75,11 @@ for (let index = 0; index < FILES.length; index++) {
   }
   for (const key of expectedKeys) {
     if (!text.includes(`\`${key}\``)) failures.push(`${file}: missing the config key \`${key}\``)
+  }
+  for (const peer of FILES) {
+    if (peer !== file && !text.includes(`(${peer})`)) {
+      failures.push(`${file}: missing peer language link (${peer})`)
+    }
   }
 }
 
